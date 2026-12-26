@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: bot-cafe-postgres
+    environment:
+      POSTGRES_DB: bot_cafe
+      POSTGRES_USER: bot_cafe
+      POSTGRES_PASSWORD: bot_cafe
+    ports:
+      - "5432:5432"
+    volumes:
+      - bot_cafe_pgdata:/var/lib/postgresql/data
+
+volumes:
+  bot_cafe_pgdata:

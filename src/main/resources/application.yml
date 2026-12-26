@@ -1,0 +1,40 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: brew-tally-honest
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/bot_cafe}
+    username: ${DATABASE_USERNAME:bot_cafe}
+    password: ${DATABASE_PASSWORD:bot_cafe}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+cafe:
+  rate-limit:
+    order-cooldown-minutes: 10
+  session:
+    active-window-minutes: 30
+  sse:
+    timeout-millis: 1800000
+  moderation:
+    require-approval: true
+  admin:
+    token: ${CAFE_ADMIN_TOKEN:change-me-admin-token}
