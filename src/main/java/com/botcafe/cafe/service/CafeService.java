@@ -13,6 +13,7 @@ import com.botcafe.cafe.dto.GuestbookRequest;
 import com.botcafe.cafe.dto.GuestbookResponse;
 import com.botcafe.cafe.dto.MenuResponse;
 import com.botcafe.cafe.dto.NoteResponse;
+import com.botcafe.cafe.dto.OrderActivityResponse;
 import com.botcafe.cafe.dto.OrderRequest;
 import com.botcafe.cafe.dto.OrderResponse;
 import com.botcafe.cafe.dto.PendingModerationResponse;
@@ -25,6 +26,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -87,7 +89,7 @@ public class CafeService {
         String alias = requireCleanText(request.alias(), 80, "alias");
         String coffeeId = requireCleanText(request.coffeeId(), 64, "coffee_id");
 
-        Drink drink = drinkRepository.findById(coffeeId)
+        Drink drink = drinkRepository.findById(Objects.requireNonNull(coffeeId))
                 .orElseThrow(() -> new CafeException(
                         HttpStatus.NOT_FOUND,
                         "Unknown coffee_id '" + coffeeId + "'. Call GET /api/menu to see available drinks."
@@ -194,6 +196,10 @@ public class CafeService {
                 .stream()
                 .map(ActiveSessionResponse::from)
                 .toList();
+        List<OrderActivityResponse> recentOrders = sessionRepository.findTop30ByOrderByCheckedInAtDesc()
+                .stream()
+                .map(OrderActivityResponse::from)
+                .toList();
         List<NoteResponse> notes = noteRepository.findTop50ByStatusOrderByCreatedAtDesc(ModerationStatus.APPROVED)
                 .stream()
                 .map(NoteResponse::from)
@@ -203,7 +209,7 @@ public class CafeService {
                 .map(GuestbookResponse::from)
                 .toList();
 
-        return new FeedResponse(activeCount, activeSessions, notes, guestbook);
+        return new FeedResponse(activeCount, activeSessions, recentOrders, notes, guestbook);
     }
 
     @Transactional(readOnly = true)
@@ -221,7 +227,7 @@ public class CafeService {
 
     @Transactional
     public NoteResponse moderateNote(UUID noteId, ModerationStatus decision) {
-        CafeNote note = noteRepository.findById(noteId)
+        CafeNote note = noteRepository.findById(Objects.requireNonNull(noteId))
                 .orElseThrow(() -> new CafeException(HttpStatus.NOT_FOUND, "Note '" + noteId + "' not found."));
         note.setStatus(decision);
         NoteResponse response = NoteResponse.from(note);
@@ -233,7 +239,7 @@ public class CafeService {
 
     @Transactional
     public GuestbookResponse moderateGuestbook(UUID entryId, ModerationStatus decision) {
-        GuestbookEntry entry = guestbookRepository.findById(entryId)
+        GuestbookEntry entry = guestbookRepository.findById(Objects.requireNonNull(entryId))
                 .orElseThrow(() -> new CafeException(HttpStatus.NOT_FOUND, "Guestbook entry '" + entryId + "' not found."));
         entry.setStatus(decision);
         GuestbookResponse response = GuestbookResponse.from(entry);
@@ -247,7 +253,7 @@ public class CafeService {
     }
 
     private CafeSession findActiveSessionOrThrow(UUID sessionId) {
-        CafeSession session = sessionRepository.findById(sessionId)
+        CafeSession session = sessionRepository.findById(Objects.requireNonNull(sessionId))
                 .orElseThrow(() -> new CafeException(
                         HttpStatus.NOT_FOUND,
                         "Session '" + sessionId + "' not found. Order a coffee first at POST /api/order."

@@ -66,7 +66,7 @@ public class CafeController {
     }
 
     @GetMapping("/feed")
-    @Operation(summary = "Fetch active sessions, recent notes, and guestbook entries")
+    @Operation(summary = "Fetch active sessions, recent orders, notes, and guestbook entries")
     public FeedResponse getFeed() {
         return cafeService.getFeed();
     }

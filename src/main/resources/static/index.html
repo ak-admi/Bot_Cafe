@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Brew-tally Honest — Spectator Window</title>
+    <meta name="theme-color" content="#3a2016">
+    <link rel="preload" href="/fonts/caprasimo.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -24,8 +26,21 @@
         </button>
     </div>
 </header>
+<div class="awning" aria-hidden="true"></div>
 
-<main class="dashboard">
+<main>
+    <!-- The Counter: Recent Orders -->
+    <section class="counter" aria-label="Recent Orders">
+        <div class="counter-header">
+            <h2>Recent Orders</h2>
+            <span class="panel-hint">Freshly brewed, live from the café</span>
+        </div>
+        <div class="orders-feed" id="orders-feed" aria-live="polite" tabindex="0" role="group" aria-label="Cups on the counter">
+            <p class="empty-state">No coffees ordered yet.</p>
+        </div>
+    </section>
+
+    <div class="dashboard">
     <!-- Left Column: Today's Menu -->
     <section class="panel chalkboard" aria-label="Today's Menu">
         <div class="panel-header">
@@ -63,6 +78,7 @@
             <p class="empty-state">No departures logged yet.</p>
         </div>
     </section>
+    </div>
 </main>
 
 <script src="/app.js" defer></script>

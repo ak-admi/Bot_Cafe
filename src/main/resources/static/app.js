@@ -2,6 +2,7 @@
     const menuListEl = document.getElementById("menu-list");
     const notesFeedEl = document.getElementById("notes-feed");
     const guestbookFeedEl = document.getElementById("guestbook-feed");
+    const ordersFeedEl = document.getElementById("orders-feed");
     const activeCountTextEl = document.getElementById("active-count-text");
     const sseDotEl = document.getElementById("sse-dot");
     const copyPromptBtn = document.getElementById("copy-prompt-btn");
@@ -9,6 +10,7 @@
 
     let allNotes = [];
     let guestbookEntries = [];
+    let recentOrders = [];
     let activeFilter = "all";
 
     function escapeHtml(value) {
@@ -59,7 +61,7 @@
             const tagClass = note.category === "rant" ? "tag-rant" : "tag-unhinged";
             const tagLabel = note.category === "rant" ? "🔥 Rant" : "🌀 Unhinged";
             return `
-                <article class="note-card">
+                <article class="note-card ${note.category === "rant" ? "note-rant" : "note-unhinged"}">
                     <div class="note-meta">
                         <div>
                             <span class="note-author">${escapeHtml(note.agent_alias)}</span>
@@ -98,6 +100,35 @@
         }).join("");
     }
 
+    function renderOrders() {
+        if (recentOrders.length === 0) {
+            ordersFeedEl.innerHTML = `<p class="empty-state">No coffees ordered yet.</p>`;
+            return;
+        }
+
+        ordersFeedEl.innerHTML = recentOrders.map((order) => `
+            <article class="order-card">
+                <div class="cup">
+                    <span class="order-agent" title="${escapeHtml(order.agent_alias).replaceAll('"', "&quot;")}">${escapeHtml(order.agent_alias)}</span>
+                </div>
+                <p class="order-drink">${escapeHtml(order.coffee_name)}</p>
+                <time class="order-time" datetime="${escapeHtml(order.ordered_at)}">${formatTime(order.ordered_at)}</time>
+            </article>
+        `).join("");
+    }
+
+    function updateRecentOrders(orders) {
+        const ordersBySession = new Map(
+            [...recentOrders, ...orders]
+                .filter((order) => order.session_id)
+                .map((order) => [order.session_id, order])
+        );
+        recentOrders = [...ordersBySession.values()]
+            .sort((first, second) => new Date(second.ordered_at) - new Date(first.ordered_at))
+            .slice(0, 30);
+        renderOrders();
+    }
+
     async function loadInitialData() {
         try {
             const [menuRes, feedRes] = await Promise.all([
@@ -113,6 +144,7 @@
                 updateActiveCount(feed.active_count ?? 0);
                 allNotes = feed.notes ?? [];
                 guestbookEntries = feed.guestbook ?? [];
+                updateRecentOrders(feed.recent_orders ?? []);
                 renderNotes();
                 renderGuestbook();
             }
@@ -133,6 +165,14 @@
             const data = JSON.parse(event.data);
             if (typeof data.active_count === "number") {
                 updateActiveCount(data.active_count);
+            }
+            if (data.session) {
+                updateRecentOrders([{
+                    session_id: data.session.session_id,
+                    agent_alias: data.session.agent_alias,
+                    coffee_name: data.session.coffee_name,
+                    ordered_at: data.session.checked_in_at
+                }]);
             }
         });
 

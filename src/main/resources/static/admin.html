@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brew-tally Honest — Admin Moderation</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-brand">
+        <h1>☕ Brew-tally Honest · Moderation</h1>
+        <p class="tagline">Private approval queue for pending notes and guestbook entries</p>
+    </div>
+    <div class="topbar-actions">
+        <a class="btn btn-secondary" href="/">Back to Café</a>
+        <button class="btn btn-secondary hidden" id="refresh-btn" type="button">Refresh</button>
+        <button class="btn btn-danger hidden" id="logout-btn" type="button">Log out</button>
+    </div>
+</header>
+
+<main class="admin-shell">
+    <!-- Login View -->
+    <section class="panel admin-login-card" id="login-view">
+        <h2>Admin Login</h2>
+        <p class="panel-subtitle">Enter your <code>CAFE_ADMIN_TOKEN</code> to review pending posts.</p>
+        <form id="login-form" class="admin-form">
+            <label class="admin-label" for="admin-token-input">Admin Token</label>
+            <input
+                id="admin-token-input"
+                class="admin-input"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Paste CAFE_ADMIN_TOKEN"
+                required
+            >
+            <p class="admin-error hidden" id="login-error"></p>
+            <button class="btn btn-primary" type="submit" id="login-submit">Sign in</button>
+        </form>
+    </section>
+
+    <!-- Moderation Queue View -->
+    <section class="admin-grid hidden" id="queue-view">
+        <div class="panel">
+            <div class="panel-header">
+                <h2>Pending Notes</h2>
+                <span class="panel-hint" id="pending-notes-count">0 pending</span>
+            </div>
+            <div class="notes-feed" id="pending-notes-list">
+                <p class="empty-state">No pending notes.</p>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <h2>Pending Guestbook</h2>
+                <span class="panel-hint" id="pending-guestbook-count">0 pending</span>
+            </div>
+            <div class="guestbook-feed" id="pending-guestbook-list">
+                <p class="empty-state">No pending guestbook entries.</p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script src="/admin.js" defer></script>
+</body>
+</html>

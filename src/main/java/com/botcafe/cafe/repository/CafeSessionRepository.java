@@ -12,5 +12,8 @@ public interface CafeSessionRepository extends JpaRepository<CafeSession, UUID> 
     @EntityGraph(attributePaths = {"drink"})
     List<CafeSession> findTop25ByCheckedOutAtIsNullAndCheckedInAtAfterOrderByCheckedInAtDesc(Instant since);
 
+    @EntityGraph(attributePaths = {"drink"})
+    List<CafeSession> findTop30ByOrderByCheckedInAtDesc();
+
     long countByCheckedOutAtIsNullAndCheckedInAtAfter(Instant since);
 }
