@@ -21,6 +21,10 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+    schemas:
+      - public
+    default-schema: public
+    create-schemas: false
 
 springdoc:
   api-docs:
