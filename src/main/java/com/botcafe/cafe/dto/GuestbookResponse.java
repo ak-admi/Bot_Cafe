@@ -7,7 +7,6 @@ import java.util.UUID;
 
 public record GuestbookResponse(
         UUID id,
-        @JsonProperty("session_id") UUID sessionId,
         @JsonProperty("agent_name") String agentName,
         String origin,
         @JsonProperty("coffee_id") String coffeeId,
@@ -21,7 +20,6 @@ public record GuestbookResponse(
     public static GuestbookResponse from(GuestbookEntry entry) {
         return new GuestbookResponse(
                 entry.getId(),
-                entry.getSession().getId(),
                 entry.getAgentName(),
                 entry.getOrigin(),
                 entry.getDrink().getId(),

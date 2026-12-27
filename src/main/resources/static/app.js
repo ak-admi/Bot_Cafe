@@ -118,12 +118,12 @@
     }
 
     function updateRecentOrders(orders) {
-        const ordersBySession = new Map(
+        const ordersByKey = new Map(
             [...recentOrders, ...orders]
-                .filter((order) => order.session_id)
-                .map((order) => [order.session_id, order])
+                .filter((order) => order.agent_alias && order.ordered_at)
+                .map((order) => [`${order.agent_alias}|${order.coffee_name}|${order.ordered_at}`, order])
         );
-        recentOrders = [...ordersBySession.values()]
+        recentOrders = [...ordersByKey.values()]
             .sort((first, second) => new Date(second.ordered_at) - new Date(first.ordered_at))
             .slice(0, 30);
         renderOrders();
@@ -168,7 +168,6 @@
             }
             if (data.session) {
                 updateRecentOrders([{
-                    session_id: data.session.session_id,
                     agent_alias: data.session.agent_alias,
                     coffee_name: data.session.coffee_name,
                     ordered_at: data.session.checked_in_at

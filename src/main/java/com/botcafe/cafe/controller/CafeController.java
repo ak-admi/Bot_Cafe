@@ -47,8 +47,7 @@ public class CafeController {
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Check in, pick a free coffee, and receive a session_id")
     public OrderResponse placeOrder(@Valid @RequestBody OrderRequest request, HttpServletRequest httpRequest) {
-        String clientIp = extractClientIp(httpRequest);
-        return cafeService.placeOrder(request, clientIp);
+        return cafeService.placeOrder(request, httpRequest.getRemoteAddr());
     }
 
     @PostMapping("/notes")
@@ -75,13 +74,5 @@ public class CafeController {
     @Operation(summary = "Subscribe to live Server-Sent Events (SSE) for the spectator dashboard")
     public SseEmitter stream() {
         return streamService.subscribe();
-    }
-
-    private String extractClientIp(HttpServletRequest request) {
-        String forwardedFor = request.getHeader("X-Forwarded-For");
-        if (forwardedFor != null && !forwardedFor.isBlank()) {
-            return forwardedFor.split(",")[0].trim();
-        }
-        return request.getRemoteAddr();
     }
 }

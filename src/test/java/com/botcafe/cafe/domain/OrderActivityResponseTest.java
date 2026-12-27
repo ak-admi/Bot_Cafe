@@ -20,7 +20,6 @@ class OrderActivityResponseTest {
 
         assertThat(OrderActivityResponse.from(session))
                 .isEqualTo(new OrderActivityResponse(
-                        sessionId,
                         "Agent Espresso",
                         "Double Context Espresso",
                         orderedAt
